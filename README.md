@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/screenshots/radial-menu.png" width="300" alt="The radial menu"></p>
 
-# Vaela for Windows (unofficial port)
+# Vaela for Windows (Official port)
 
 A Windows 11 port of [Vaela](https://github.com/PreCosmos/Vaela), the desktop that works like the
 Vivaldi browser: mouse gestures, a radial menu on a right-button hold, workspaces as vertical tabs,
