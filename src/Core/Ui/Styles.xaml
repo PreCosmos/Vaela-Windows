@@ -1,0 +1,1248 @@
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+  <!-- Vaela's control look (upstream Theme.qml, VButton.qml, Shadow.qml and Main.qml's Card, KeyCap
+       and palette for stock controls). Ui.Initialize parses this file at run time with XamlReader, so:
+       stock WPF types only, no x:Class, no event handlers, and every StaticResource must name a
+       resource defined above it. Extra data reaches templates through stock properties (the text box
+       placeholder is AutomationProperties.HelpText, which Placeholder.Text keeps in step).
+
+       Keys Ui.cs looks up: VaelaButton, VaelaAccentButton, VaelaFlatButton, VaelaDangerButton,
+       VaelaIconButton, VaelaSegment, VaelaSwitch, VaelaCheckBox, VaelaSlider, VaelaCombo,
+       VaelaComboItem, VaelaTextBox, VaelaContextMenu, VaelaMenuItem, VaelaScrollViewer,
+       Vaela.SegmentBar, Vaela.Card, Vaela.KeyCap, Vaela.PopupShadow, Vaela.PopupBorder.
+       Vaela.ToolTipLook is the tool tip's look on a ContentControl (a ToolTip cannot sit in a panel);
+       the implicit ToolTip style is based on it. The implicit styles at the end give stock controls
+       made without the factories (and the text box's own context menu) the same look. -->
+
+  <!-- ===== Palette: Theme.cs (a self-test checks that these match) ===== -->
+  <SolidColorBrush x:Key="Vaela.Panel" Color="#F71C1D23"/>
+  <SolidColorBrush x:Key="Vaela.Surface" Color="#25262E"/>
+  <SolidColorBrush x:Key="Vaela.SurfaceHover" Color="#2F3039"/>
+  <SolidColorBrush x:Key="Vaela.SurfacePressed" Color="#3A3B46"/>
+  <SolidColorBrush x:Key="Vaela.SurfaceActive" Color="#434450"/>
+  <SolidColorBrush x:Key="Vaela.Border" Color="#34353F"/>
+  <SolidColorBrush x:Key="Vaela.BorderStrong" Color="#4A4B58"/>
+  <SolidColorBrush x:Key="Vaela.Text" Color="#ECEDF2"/>
+  <SolidColorBrush x:Key="Vaela.Muted" Color="#9B9DAA"/>
+  <SolidColorBrush x:Key="Vaela.Faint" Color="#6E707D"/>
+  <SolidColorBrush x:Key="Vaela.Accent" Color="#EF6A4F"/>
+  <SolidColorBrush x:Key="Vaela.AccentHover" Color="#FF7457"/>
+  <SolidColorBrush x:Key="Vaela.AccentPressed" Color="#D05C45"/>
+  <SolidColorBrush x:Key="Vaela.AccentSoft" Color="#2EEF6A4F"/>
+  <SolidColorBrush x:Key="Vaela.Danger" Color="#FF8A7A"/>
+  <SolidColorBrush x:Key="Vaela.DangerSoft" Color="#29FF8A7A"/>
+  <SolidColorBrush x:Key="Vaela.Shade" Color="#141519"/>
+  <!-- Danger button under the pointer and pressed: the surface tinted with danger at 16% and 24%. -->
+  <SolidColorBrush x:Key="Vaela.DangerHover" Color="#503E43"/>
+  <SolidColorBrush x:Key="Vaela.DangerPressed" Color="#614649"/>
+  <SolidColorBrush x:Key="Vaela.FocusRing" Color="#D9EF6A4F"/>
+  <SolidColorBrush x:Key="Vaela.Glow" Color="#FFFFFF"/>
+  <FontFamily x:Key="Vaela.Font">Segoe UI Variable Text, Segoe UI</FontFamily>
+  <FontFamily x:Key="Vaela.MonoFont">Cascadia Mono, Consolas, Segoe UI Symbol</FontFamily>
+
+  <!-- ===== Stock controls take these colours from the system keys (upstream applyPalette) ===== -->
+  <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#25262E"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#ECEDF2"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#2F3039"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#ECEDF2"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.ControlLightBrushKey}" Color="#3A3B46"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.ControlLightLightBrushKey}" Color="#3A3B46"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.ControlDarkBrushKey}" Color="#34353F"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.ControlDarkDarkBrushKey}" Color="#141519"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.GrayTextBrushKey}" Color="#6E707D"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#EF6A4F"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#2EEF6A4F"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#ECEDF2"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.HotTrackBrushKey}" Color="#EF6A4F"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.InfoBrushKey}" Color="#25262E"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.InfoTextBrushKey}" Color="#ECEDF2"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.MenuBrushKey}" Color="#1C1D23"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.MenuTextBrushKey}" Color="#ECEDF2"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.ActiveBorderBrushKey}" Color="#34353F"/>
+
+  <!-- ===== Shadows: soft and a little below, like upstream Shadow.qml ===== -->
+  <DropShadowEffect x:Key="Vaela.PopupShadowEffect" Color="#000000" BlurRadius="14" ShadowDepth="3" Direction="270" Opacity="0.5"/>
+  <DropShadowEffect x:Key="Vaela.SmallShadowEffect" Color="#000000" BlurRadius="8" ShadowDepth="2" Direction="270" Opacity="0.45"/>
+
+  <!-- ===== Keyboard focus: a subtle accent ring just outside the control ===== -->
+  <Style x:Key="Vaela.FocusVisual">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border Margin="-3" CornerRadius="11" BorderThickness="1.5" BorderBrush="{StaticResource Vaela.FocusRing}" SnapsToDevicePixels="True"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Vaela.FocusVisualPill">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border Margin="-3" CornerRadius="13" BorderThickness="1.5" BorderBrush="{StaticResource Vaela.FocusRing}" SnapsToDevicePixels="True"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Vaela.FocusVisualSmall">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border Margin="-2" CornerRadius="8" BorderThickness="1.5" BorderBrush="{StaticResource Vaela.FocusRing}" SnapsToDevicePixels="True"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="{x:Static SystemParameters.FocusVisualStyleKey}" BasedOn="{StaticResource Vaela.FocusVisual}"/>
+
+  <!-- ===== Floating panels (menus, drop-downs): dark rounded panel over a soft shadow ===== -->
+  <Style x:Key="Vaela.PopupShadow" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource Vaela.Panel}"/>
+    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="Effect" Value="{StaticResource Vaela.PopupShadowEffect}"/>
+    <Setter Property="IsHitTestVisible" Value="False"/>
+  </Style>
+  <Style x:Key="Vaela.PopupBorder" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource Vaela.Panel}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Vaela.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="Padding" Value="4"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+  </Style>
+
+  <!-- ===== Scrollbars: thin and quiet, wider under the pointer ===== -->
+  <Style x:Key="Vaela.ScrollPage" TargetType="RepeatButton">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Border Background="Transparent"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Vaela.ScrollThumb" TargetType="Thumb">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Thumb">
+          <Border x:Name="Bar" CornerRadius="4" Background="{StaticResource Vaela.Faint}" Opacity="0.7"/>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bar" Property="Opacity" Value="1"/>
+            </Trigger>
+            <Trigger Property="IsDragging" Value="True">
+              <Setter TargetName="Bar" Property="Opacity" Value="1"/>
+              <Setter TargetName="Bar" Property="Background" Value="{StaticResource Vaela.Muted}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <ControlTemplate x:Key="Vaela.VerticalScrollBar" TargetType="ScrollBar">
+    <Grid Background="Transparent" SnapsToDevicePixels="True">
+      <Track x:Name="PART_Track" IsDirectionReversed="True">
+        <Track.DecreaseRepeatButton>
+          <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Style="{StaticResource Vaela.ScrollPage}"/>
+        </Track.DecreaseRepeatButton>
+        <Track.IncreaseRepeatButton>
+          <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Style="{StaticResource Vaela.ScrollPage}"/>
+        </Track.IncreaseRepeatButton>
+        <Track.Thumb>
+          <Thumb x:Name="Thumb" Style="{StaticResource Vaela.ScrollThumb}" Margin="5,2,1,2"/>
+        </Track.Thumb>
+      </Track>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Trigger.EnterActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <ThicknessAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Margin" To="1,2,1,2" Duration="0:0:0.12"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.EnterActions>
+        <Trigger.ExitActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <ThicknessAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Margin" To="5,2,1,2" Duration="0:0:0.2"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.ExitActions>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <ControlTemplate x:Key="Vaela.HorizontalScrollBar" TargetType="ScrollBar">
+    <Grid Background="Transparent" SnapsToDevicePixels="True">
+      <Track x:Name="PART_Track">
+        <Track.DecreaseRepeatButton>
+          <RepeatButton Command="{x:Static ScrollBar.PageLeftCommand}" Style="{StaticResource Vaela.ScrollPage}"/>
+        </Track.DecreaseRepeatButton>
+        <Track.IncreaseRepeatButton>
+          <RepeatButton Command="{x:Static ScrollBar.PageRightCommand}" Style="{StaticResource Vaela.ScrollPage}"/>
+        </Track.IncreaseRepeatButton>
+        <Track.Thumb>
+          <Thumb x:Name="Thumb" Style="{StaticResource Vaela.ScrollThumb}" Margin="2,5,2,1"/>
+        </Track.Thumb>
+      </Track>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Trigger.EnterActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <ThicknessAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Margin" To="2,1,2,1" Duration="0:0:0.12"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.EnterActions>
+        <Trigger.ExitActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <ThicknessAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="Margin" To="2,5,2,1" Duration="0:0:0.2"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.ExitActions>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <Style x:Key="Vaela.ScrollBar" TargetType="ScrollBar">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Stylus.IsPressAndHoldEnabled" Value="False"/>
+    <Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Width" Value="10"/>
+    <Setter Property="MinWidth" Value="10"/>
+    <Setter Property="Template" Value="{StaticResource Vaela.VerticalScrollBar}"/>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Horizontal">
+        <Setter Property="Width" Value="Auto"/>
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="Height" Value="10"/>
+        <Setter Property="MinHeight" Value="10"/>
+        <Setter Property="Template" Value="{StaticResource Vaela.HorizontalScrollBar}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="ScrollBar" BasedOn="{StaticResource Vaela.ScrollBar}"/>
+
+  <!-- Upstream keeps 12 px clear for the scrollbar (Settings: availableWidth - 12). -->
+  <Style x:Key="VaelaScrollViewer" TargetType="ScrollViewer">
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollViewer">
+          <Grid Background="{TemplateBinding Background}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="*"/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="{TemplateBinding Padding}"
+                                    CanContentScroll="{TemplateBinding CanContentScroll}" CanHorizontallyScroll="False" CanVerticallyScroll="False"
+                                    Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/>
+            <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Margin="2,0,0,0" Cursor="Arrow" Style="{StaticResource Vaela.ScrollBar}"
+                       AutomationProperties.AutomationId="VerticalScrollBar" Minimum="0" Maximum="{TemplateBinding ScrollableHeight}"
+                       ViewportSize="{TemplateBinding ViewportHeight}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+                       Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+            <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1" Margin="0,2,0,0" Cursor="Arrow" Orientation="Horizontal" Style="{StaticResource Vaela.ScrollBar}"
+                       AutomationProperties.AutomationId="HorizontalScrollBar" Minimum="0" Maximum="{TemplateBinding ScrollableWidth}"
+                       ViewportSize="{TemplateBinding ViewportWidth}" Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"
+                       Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===== Buttons (upstream VButton.qml): radius 8, 34 high, 12 px to the sides, icon and text 8 apart.
+       Hover and press fade a layer in over the fill, so a module's own Background still shows at rest. ===== -->
+  <ControlTemplate x:Key="Vaela.ButtonTemplate" TargetType="ButtonBase">
+    <Grid SnapsToDevicePixels="True">
+      <Border x:Name="Bg" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+      <Border x:Name="Hover" CornerRadius="8" Background="{StaticResource Vaela.SurfacePressed}" Opacity="0"/>
+      <Border x:Name="Press" CornerRadius="8" Background="{StaticResource Vaela.SurfaceActive}" Opacity="0"/>
+      <ContentPresenter Margin="{TemplateBinding Padding}" Focusable="False"
+                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Trigger.EnterActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.EnterActions>
+        <Trigger.ExitActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.ExitActions>
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="Press" Property="Opacity" Value="1"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Opacity" Value="0.45"/>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <ControlTemplate x:Key="Vaela.AccentButtonTemplate" TargetType="ButtonBase">
+    <Grid SnapsToDevicePixels="True">
+      <Border x:Name="Bg" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+      <Border x:Name="Hover" CornerRadius="8" Background="{StaticResource Vaela.AccentHover}" Opacity="0"/>
+      <Border x:Name="Press" CornerRadius="8" Background="{StaticResource Vaela.AccentPressed}" Opacity="0"/>
+      <ContentPresenter Margin="{TemplateBinding Padding}" Focusable="False"
+                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Trigger.EnterActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.EnterActions>
+        <Trigger.ExitActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.ExitActions>
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="Press" Property="Opacity" Value="1"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Opacity" Value="0.45"/>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <ControlTemplate x:Key="Vaela.DangerButtonTemplate" TargetType="ButtonBase">
+    <Grid SnapsToDevicePixels="True">
+      <Border x:Name="Bg" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+      <Border x:Name="Hover" CornerRadius="8" Background="{StaticResource Vaela.DangerHover}" Opacity="0"/>
+      <Border x:Name="Press" CornerRadius="8" Background="{StaticResource Vaela.DangerPressed}" Opacity="0"/>
+      <ContentPresenter Margin="{TemplateBinding Padding}" Focusable="False"
+                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Trigger.EnterActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.EnterActions>
+        <Trigger.ExitActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.ExitActions>
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="Press" Property="Opacity" Value="1"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Opacity" Value="0.45"/>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
+  <Style x:Key="Vaela.ButtonBase" TargetType="ButtonBase">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Vaela.FocusVisual}"/>
+    <Setter Property="FontFamily" Value="{StaticResource Vaela.Font}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{StaticResource Vaela.Text}"/>
+    <Setter Property="Background" Value="{StaticResource Vaela.SurfaceHover}"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="MinHeight" Value="34"/>
+    <Setter Property="MinWidth" Value="34"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="ToolTipService.InitialShowDelay" Value="500"/>
+    <Setter Property="Template" Value="{StaticResource Vaela.ButtonTemplate}"/>
+  </Style>
+  <Style x:Key="VaelaButton" TargetType="Button" BasedOn="{StaticResource Vaela.ButtonBase}"/>
+  <Style x:Key="VaelaAccentButton" TargetType="Button" BasedOn="{StaticResource Vaela.ButtonBase}">
+    <Setter Property="Background" Value="{StaticResource Vaela.Accent}"/>
+    <Setter Property="Foreground" Value="#FFFFFF"/>
+    <Setter Property="Template" Value="{StaticResource Vaela.AccentButtonTemplate}"/>
+  </Style>
+  <Style x:Key="VaelaFlatButton" TargetType="Button" BasedOn="{StaticResource Vaela.ButtonBase}">
+    <Setter Property="Background" Value="Transparent"/>
+  </Style>
+  <Style x:Key="VaelaDangerButton" TargetType="Button" BasedOn="{StaticResource Vaela.ButtonBase}">
+    <Setter Property="Foreground" Value="{StaticResource Vaela.Danger}"/>
+    <Setter Property="Template" Value="{StaticResource Vaela.DangerButtonTemplate}"/>
+  </Style>
+  <!-- Square flat icon button (upstream: the close button and the 28-32 px tool buttons). -->
+  <Style x:Key="VaelaIconButton" TargetType="Button" BasedOn="{StaticResource Vaela.ButtonBase}">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Width" Value="32"/>
+    <Setter Property="Height" Value="32"/>
+    <Setter Property="MinWidth" Value="0"/>
+    <Setter Property="MinHeight" Value="0"/>
+    <Setter Property="Padding" Value="0"/>
+  </Style>
+
+  <!-- ===== Segments: options of a segmented bar; checked = accentSoft fill, accent edge, text and icon ===== -->
+  <ControlTemplate x:Key="Vaela.SegmentTemplate" TargetType="ToggleButton">
+    <Grid SnapsToDevicePixels="True">
+      <Border x:Name="Bg" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+      <Border x:Name="Hover" CornerRadius="8" Background="{StaticResource Vaela.SurfacePressed}" Opacity="0"/>
+      <Border x:Name="Press" CornerRadius="8" Background="{StaticResource Vaela.SurfaceActive}" Opacity="0"/>
+      <Border x:Name="Active" CornerRadius="8" Background="{StaticResource Vaela.AccentSoft}" BorderBrush="{StaticResource Vaela.Accent}" BorderThickness="1" Opacity="0"/>
+      <ContentPresenter Margin="{TemplateBinding Padding}" Focusable="False"
+                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Trigger.EnterActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.EnterActions>
+        <Trigger.ExitActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.ExitActions>
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="Press" Property="Opacity" Value="1"/>
+      </Trigger>
+      <!-- Steady states only: Ui.Segment fades "Active" when the choice changes. (An EventTrigger here
+           would throw when IsChecked changes before the template is applied.) Upstream's VButton
+           takes accentSoft instead of its own fill when active, so the fill goes. -->
+      <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="Bg" Property="Visibility" Value="Hidden"/>
+        <Setter TargetName="Active" Property="Opacity" Value="1"/>
+        <Setter TargetName="Hover" Property="Visibility" Value="Collapsed"/>
+        <Setter TargetName="Press" Property="Visibility" Value="Collapsed"/>
+        <Setter Property="Foreground" Value="{StaticResource Vaela.Accent}"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Opacity" Value="0.45"/>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <Style x:Key="VaelaSegment" TargetType="ToggleButton" BasedOn="{StaticResource Vaela.ButtonBase}">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="MinHeight" Value="30"/>
+    <Setter Property="Padding" Value="10,0"/>
+    <Setter Property="Template" Value="{StaticResource Vaela.SegmentTemplate}"/>
+  </Style>
+  <!-- A stand-alone toggle button: upstream's VButton with "active". -->
+  <Style x:Key="VaelaToggleButton" TargetType="ToggleButton" BasedOn="{StaticResource Vaela.ButtonBase}">
+    <Setter Property="Template" Value="{StaticResource Vaela.SegmentTemplate}"/>
+  </Style>
+  <!-- The bar Ui.SegmentBar puts segments in: one rounded strip, segments 3 px in from its edge. -->
+  <Style x:Key="Vaela.SegmentBar" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource Vaela.SurfaceHover}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Vaela.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="11"/>
+    <Setter Property="Padding" Value="2"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+  </Style>
+
+  <!-- ===== Switch: a 36 x 20 pill whose knob slides over in Theme.Fast; accent when on ===== -->
+  <Style x:Key="VaelaSwitch" TargetType="CheckBox">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Vaela.FocusVisualPill}"/>
+    <Setter Property="FontFamily" Value="{StaticResource Vaela.Font}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{StaticResource Vaela.Text}"/>
+    <Setter Property="Background" Value="{StaticResource Vaela.SurfacePressed}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Vaela.BorderStrong}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <Grid Background="Transparent">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid Width="36" Height="20" VerticalAlignment="Center">
+              <Border x:Name="Off" CornerRadius="10" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+              <Border x:Name="On" CornerRadius="10" Background="{StaticResource Vaela.Accent}" Opacity="0"/>
+              <Border x:Name="Glow" CornerRadius="10" Background="{StaticResource Vaela.Glow}" Opacity="0"/>
+              <Grid x:Name="Knob" Width="14" Height="14" Margin="3,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Grid.RenderTransform>
+                  <TranslateTransform X="0"/>
+                </Grid.RenderTransform>
+                <Ellipse x:Name="KnobOff" Fill="{StaticResource Vaela.Muted}"/>
+                <Ellipse x:Name="KnobOn" Fill="#FFFFFF" Opacity="0"/>
+              </Grid>
+            </Grid>
+            <ContentPresenter x:Name="Label" Grid.Column="1" Margin="10,0,0,0" Focusable="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <!-- Steady states only: Ui.Switch slides the knob and fades the track in Theme.Fast. -->
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="On" Property="Opacity" Value="1"/>
+              <Setter TargetName="KnobOn" Property="Opacity" Value="1"/>
+              <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Glow" Property="Opacity" Value="0.08"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Glow" Property="Opacity" Value="0.14"/>
+            </Trigger>
+            <Trigger Property="HasContent" Value="False">
+              <Setter TargetName="Label" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- A plain check box (upstream RadialEditor's "Run in a terminal"). -->
+  <Style x:Key="VaelaCheckBox" TargetType="CheckBox">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Vaela.FocusVisualSmall}"/>
+    <Setter Property="FontFamily" Value="{StaticResource Vaela.Font}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{StaticResource Vaela.Text}"/>
+    <Setter Property="Background" Value="{StaticResource Vaela.SurfacePressed}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Vaela.BorderStrong}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <Grid Background="Transparent">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid Width="18" Height="18" VerticalAlignment="Center">
+              <Border x:Name="Box" CornerRadius="5" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+              <Border x:Name="Fill" CornerRadius="5" Background="{StaticResource Vaela.Accent}" Opacity="0"/>
+              <Path x:Name="Tick" Data="M4.5,9.2 L7.6,12.3 L13.5,5.8" Stroke="#FFFFFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Opacity="0"/>
+              <Border x:Name="Dash" Width="8" Height="2" CornerRadius="1" Background="#FFFFFF" Visibility="Collapsed"/>
+            </Grid>
+            <ContentPresenter x:Name="Label" Grid.Column="1" Margin="8,0,0,0" Focusable="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Vaela.Muted}"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Fill" Property="Opacity" Value="1"/>
+              <Setter TargetName="Tick" Property="Opacity" Value="1"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="{x:Null}">
+              <Setter TargetName="Fill" Property="Opacity" Value="1"/>
+              <Setter TargetName="Dash" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="HasContent" Value="False">
+              <Setter TargetName="Label" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===== Slider: thin rounded track, accent up to the value, round thumb (accent dot grows under
+       the pointer and shrinks while dragged). A click on the track jumps there, like Qt's Slider. ===== -->
+  <Style x:Key="Vaela.SliderFill" TargetType="RepeatButton">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Grid Background="Transparent">
+            <Border Height="4" CornerRadius="2" Margin="9,0,0,0" VerticalAlignment="Center" Background="{TemplateBinding Foreground}"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Vaela.SliderThumb" TargetType="Thumb">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Width" Value="18"/>
+    <Setter Property="Height" Value="18"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Thumb">
+          <Grid Background="Transparent">
+            <Ellipse x:Name="Halo" Margin="-5" Fill="{StaticResource Vaela.AccentSoft}" Opacity="0"/>
+            <Ellipse x:Name="Ring" Fill="{StaticResource Vaela.SurfacePressed}" Stroke="{StaticResource Vaela.BorderStrong}" StrokeThickness="1"/>
+            <Ellipse x:Name="Dot" Width="8" Height="8" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{StaticResource Vaela.Accent}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Dot" Property="Width" Value="10"/>
+              <Setter TargetName="Dot" Property="Height" Value="10"/>
+              <Setter TargetName="Halo" Property="Opacity" Value="1"/>
+            </Trigger>
+            <Trigger Property="IsDragging" Value="True">
+              <Setter TargetName="Dot" Property="Width" Value="6"/>
+              <Setter TargetName="Dot" Property="Height" Value="6"/>
+              <Setter TargetName="Halo" Property="Opacity" Value="1"/>
+              <Setter TargetName="Halo" Property="Margin" Value="-6"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- Upright sliders (none in Vaela yet; stock ones pick this up through the implicit style): the
+       same parts turned a quarter, filled from the bottom. -->
+  <Style x:Key="Vaela.SliderFillVertical" TargetType="RepeatButton">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Grid Background="Transparent">
+            <Border Width="4" CornerRadius="2" Margin="0,0,0,9" HorizontalAlignment="Center" Background="{TemplateBinding Foreground}"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <ControlTemplate x:Key="Vaela.VerticalSliderTemplate" TargetType="Slider">
+    <Grid Background="Transparent">
+      <Border Width="4" CornerRadius="2" Margin="0,9" HorizontalAlignment="Center" Background="{TemplateBinding Background}"/>
+      <Track x:Name="PART_Track">
+        <Track.DecreaseRepeatButton>
+          <RepeatButton Command="{x:Static Slider.DecreaseLarge}" Style="{StaticResource Vaela.SliderFillVertical}" Foreground="{TemplateBinding Foreground}"/>
+        </Track.DecreaseRepeatButton>
+        <Track.IncreaseRepeatButton>
+          <RepeatButton Command="{x:Static Slider.IncreaseLarge}" Style="{StaticResource Vaela.ScrollPage}"/>
+        </Track.IncreaseRepeatButton>
+        <Track.Thumb>
+          <Thumb x:Name="Thumb" Style="{StaticResource Vaela.SliderThumb}"/>
+        </Track.Thumb>
+      </Track>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Opacity" Value="0.45"/>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <Style x:Key="VaelaSlider" TargetType="Slider">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Vaela.FocusVisualSmall}"/>
+    <Setter Property="IsMoveToPointEnabled" Value="True"/>
+    <Setter Property="MinHeight" Value="24"/>
+    <Setter Property="Background" Value="{StaticResource Vaela.SurfacePressed}"/>
+    <Setter Property="Foreground" Value="{StaticResource Vaela.Accent}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Slider">
+          <Grid Background="Transparent">
+            <Border Height="4" CornerRadius="2" Margin="9,0" VerticalAlignment="Center" Background="{TemplateBinding Background}"/>
+            <Track x:Name="PART_Track">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton Command="{x:Static Slider.DecreaseLarge}" Style="{StaticResource Vaela.SliderFill}" Foreground="{TemplateBinding Foreground}"/>
+              </Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton Command="{x:Static Slider.IncreaseLarge}" Style="{StaticResource Vaela.ScrollPage}"/>
+              </Track.IncreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb x:Name="Thumb" Style="{StaticResource Vaela.SliderThumb}"/>
+              </Track.Thumb>
+            </Track>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Vertical">
+        <Setter Property="MinWidth" Value="24"/>
+        <Setter Property="Template" Value="{StaticResource Vaela.VerticalSliderTemplate}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- ===== Combo box: rounded field with a chevron; the list is a floating panel ===== -->
+  <Style x:Key="VaelaComboItem" TargetType="ComboBoxItem">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="FontFamily" Value="{StaticResource Vaela.Font}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{StaticResource Vaela.Text}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="MinHeight" Value="32"/>
+    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBoxItem">
+          <Grid Background="Transparent">
+            <Border x:Name="Bg" CornerRadius="6" Background="{TemplateBinding Background}"/>
+            <Border x:Name="Mark" Width="3" CornerRadius="1.5" Margin="3,9,0,9" HorizontalAlignment="Left" Background="{StaticResource Vaela.Accent}" Visibility="Collapsed"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{StaticResource Vaela.SurfaceHover}"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{StaticResource Vaela.AccentSoft}"/>
+              <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Vaela.ComboToggle" TargetType="ToggleButton">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="ClickMode" Value="Press"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Grid Background="Transparent" SnapsToDevicePixels="True">
+            <Border CornerRadius="8" Background="{TemplateBinding Background}"/>
+            <Border x:Name="Hover" CornerRadius="8" Background="{StaticResource Vaela.SurfacePressed}" Opacity="0"/>
+            <Border x:Name="Outline" CornerRadius="8" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+            <Path x:Name="Chevron" Width="10" Height="6" Margin="0,1,12,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                  Data="M1,1 L5,5 L9,1" Stroke="{StaticResource Vaela.Muted}" StrokeThickness="1.5"
+                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" RenderTransformOrigin="0.5,0.5"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Trigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
+              <Trigger.ExitActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Outline" Property="BorderBrush" Value="{StaticResource Vaela.Accent}"/>
+              <Setter TargetName="Chevron" Property="Stroke" Value="{StaticResource Vaela.Accent}"/>
+              <Setter TargetName="Chevron" Property="RenderTransform">
+                <Setter.Value>
+                  <RotateTransform Angle="180"/>
+                </Setter.Value>
+              </Setter>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Vaela.ComboEditBox" TargetType="TextBox">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Foreground" Value="{StaticResource Vaela.Text}"/>
+    <Setter Property="CaretBrush" Value="{StaticResource Vaela.Text}"/>
+    <Setter Property="SelectionBrush" Value="{StaticResource Vaela.Accent}"/>
+    <Setter Property="SelectionOpacity" Value="0.45"/>
+    <Setter Property="AllowDrop" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Background="Transparent" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="VaelaCombo" TargetType="ComboBox">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="FontFamily" Value="{StaticResource Vaela.Font}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{StaticResource Vaela.Text}"/>
+    <Setter Property="Background" Value="{StaticResource Vaela.SurfaceHover}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Vaela.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="12,0,32,0"/>
+    <Setter Property="MinHeight" Value="34"/>
+    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="MaxDropDownHeight" Value="340"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="ItemContainerStyle" Value="{StaticResource VaelaComboItem}"/>
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+    <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+    <Setter Property="ScrollViewer.PanningMode" Value="Both"/>
+    <Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBox">
+          <Grid x:Name="Root" SnapsToDevicePixels="True">
+            <ToggleButton x:Name="Toggle" Style="{StaticResource Vaela.ComboToggle}"
+                          Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+            <ContentPresenter x:Name="Selection" IsHitTestVisible="False" Margin="{TemplateBinding Padding}"
+                              Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+              <!-- A long label ends in an ellipsis before the chevron. -->
+              <ContentPresenter.Resources>
+                <DataTemplate DataType="{x:Type sys:String}">
+                  <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/>
+                </DataTemplate>
+              </ContentPresenter.Resources>
+            </ContentPresenter>
+            <TextBox x:Name="PART_EditableTextBox" Visibility="Collapsed" Margin="{TemplateBinding Padding}" Style="{StaticResource Vaela.ComboEditBox}"
+                     HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                     IsReadOnly="{Binding IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}"/>
+            <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False" Placement="Bottom" PopupAnimation="Fade"
+                   HorizontalOffset="-10" VerticalOffset="-2"
+                   IsOpen="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+              <Grid x:Name="DropDown" Margin="10,6,10,16" MinWidth="{Binding ActualWidth, ElementName=Root}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                <Border Style="{StaticResource Vaela.PopupShadow}"/>
+                <Border Style="{StaticResource Vaela.PopupBorder}">
+                  <ScrollViewer x:Name="DropDownScroll" Style="{StaticResource VaelaScrollViewer}">
+                    <ItemsPresenter x:Name="ItemsPresenter" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                  </ScrollViewer>
+                </Border>
+              </Grid>
+            </Popup>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsEditable" Value="True">
+              <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
+              <Setter TargetName="Selection" Property="Visibility" Value="Hidden"/>
+              <Setter Property="IsTabStop" Value="False"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+              <Setter TargetName="Toggle" Property="BorderBrush" Value="{StaticResource Vaela.Accent}"/>
+            </Trigger>
+            <Trigger Property="HasItems" Value="False">
+              <Setter TargetName="DropDown" Property="MinHeight" Value="44"/>
+            </Trigger>
+            <Trigger Property="IsGrouping" Value="True">
+              <Setter Property="ScrollViewer.CanContentScroll" Value="False"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===== Text box: rounded, surface fill, accent outline while focused, faint placeholder ===== -->
+  <Style x:Key="VaelaTextBox" TargetType="TextBox">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="FontFamily" Value="{StaticResource Vaela.Font}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{StaticResource Vaela.Text}"/>
+    <Setter Property="Background" Value="{StaticResource Vaela.Surface}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Vaela.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CaretBrush" Value="{StaticResource Vaela.Text}"/>
+    <Setter Property="SelectionBrush" Value="{StaticResource Vaela.Accent}"/>
+    <Setter Property="SelectionOpacity" Value="0.45"/>
+    <Setter Property="Padding" Value="10,0"/>
+    <Setter Property="MinHeight" Value="34"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="KeyboardNavigation.TabNavigation" Value="None"/>
+    <Setter Property="AllowDrop" Value="True"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="ScrollViewer.PanningMode" Value="VerticalFirst"/>
+    <Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Grid>
+            <Border CornerRadius="8" Background="{TemplateBinding Background}"/>
+            <Border x:Name="Outline" CornerRadius="8" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+            <TextBlock x:Name="Placeholder" Margin="{TemplateBinding Padding}" Padding="2,0" Visibility="Collapsed" IsHitTestVisible="False"
+                       Text="{Binding Path=(AutomationProperties.HelpText), RelativeSource={RelativeSource TemplatedParent}}"
+                       Foreground="{StaticResource Vaela.Faint}" TextTrimming="CharacterEllipsis"
+                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+            <!-- No Margin here: the text box applies its Padding to the text itself. -->
+            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Background="Transparent"
+                          HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"
+                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Text" Value="">
+              <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Outline" Property="BorderBrush" Value="{StaticResource Vaela.BorderStrong}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Outline" Property="BorderBrush" Value="{StaticResource Vaela.Accent}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===== Menus: dark rounded panel with a shadow, icon column, hover surface, separators ===== -->
+  <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Margin" Value="8,4"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Separator">
+          <Border Height="1" Background="{StaticResource Vaela.Border}" SnapsToDevicePixels="True"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <ControlTemplate x:Key="Vaela.MenuItemTemplate" TargetType="MenuItem">
+    <Grid Background="Transparent" SnapsToDevicePixels="True">
+      <Border x:Name="Bg" CornerRadius="6" Background="{TemplateBinding Background}"/>
+      <Grid Margin="{TemplateBinding Padding}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" SharedSizeGroup="VaelaMenuIcon"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto" SharedSizeGroup="VaelaMenuKeys"/>
+        </Grid.ColumnDefinitions>
+        <Grid x:Name="IconBox" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
+          <ContentPresenter x:Name="Icon" ContentSource="Icon" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          <Path x:Name="Check" Data="M2.5,8.5 L6.5,12.5 L13.5,4.5" Stroke="{StaticResource Vaela.Accent}" StrokeThickness="1.6"
+                StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed"/>
+        </Grid>
+        <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+        <TextBlock x:Name="Keys" Grid.Column="2" Margin="24,0,0,0" VerticalAlignment="Center" FontSize="12"
+                   Text="{TemplateBinding InputGestureText}" Foreground="{StaticResource Vaela.Faint}"/>
+      </Grid>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="Icon" Value="{x:Null}">
+        <Setter TargetName="IconBox" Property="Visibility" Value="Collapsed"/>
+      </Trigger>
+      <Trigger Property="IsCheckable" Value="True">
+        <Setter TargetName="IconBox" Property="Visibility" Value="Visible"/>
+      </Trigger>
+      <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="Icon" Property="Visibility" Value="Collapsed"/>
+      </Trigger>
+      <Trigger Property="InputGestureText" Value="">
+        <Setter TargetName="Keys" Property="Visibility" Value="Collapsed"/>
+      </Trigger>
+      <Trigger Property="IsHighlighted" Value="True">
+        <Setter TargetName="Bg" Property="Background" Value="{StaticResource Vaela.SurfaceHover}"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Opacity" Value="0.45"/>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <ControlTemplate x:Key="Vaela.SubmenuTemplate" TargetType="MenuItem">
+    <Grid Background="Transparent" SnapsToDevicePixels="True">
+      <Border x:Name="Bg" CornerRadius="6" Background="{TemplateBinding Background}"/>
+      <Grid Margin="{TemplateBinding Padding}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" SharedSizeGroup="VaelaMenuIcon"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto" SharedSizeGroup="VaelaMenuKeys"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Grid x:Name="IconBox" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
+          <ContentPresenter x:Name="Icon" ContentSource="Icon" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+        <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+        <Path x:Name="Arrow" Grid.Column="3" Width="6" Height="10" Margin="16,0,0,0" VerticalAlignment="Center"
+              Data="M1,1 L5,5 L1,9" Stroke="{StaticResource Vaela.Muted}" StrokeThickness="1.5"
+              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+      </Grid>
+      <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False" Placement="Right" PopupAnimation="Fade"
+             HorizontalOffset="-2" VerticalOffset="-7"
+             IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+        <Grid Margin="6,2,10,14" MinWidth="160">
+          <Border Style="{StaticResource Vaela.PopupShadow}"/>
+          <Border Style="{StaticResource Vaela.PopupBorder}">
+            <ScrollViewer Style="{StaticResource VaelaScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle" Grid.IsSharedSizeScope="True"/>
+            </ScrollViewer>
+          </Border>
+        </Grid>
+      </Popup>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="Icon" Value="{x:Null}">
+        <Setter TargetName="IconBox" Property="Visibility" Value="Collapsed"/>
+      </Trigger>
+      <Trigger Property="Role" Value="TopLevelHeader">
+        <Setter TargetName="PART_Popup" Property="Placement" Value="Bottom"/>
+        <Setter TargetName="Arrow" Property="Visibility" Value="Collapsed"/>
+      </Trigger>
+      <Trigger Property="IsHighlighted" Value="True">
+        <Setter TargetName="Bg" Property="Background" Value="{StaticResource Vaela.SurfaceHover}"/>
+      </Trigger>
+      <Trigger Property="IsSubmenuOpen" Value="True">
+        <Setter TargetName="Bg" Property="Background" Value="{StaticResource Vaela.SurfaceHover}"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Opacity" Value="0.45"/>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <Style x:Key="VaelaMenuItem" TargetType="MenuItem">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="FontFamily" Value="{StaticResource Vaela.Font}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{StaticResource Vaela.Text}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Padding" Value="10,0,14,0"/>
+    <Setter Property="MinHeight" Value="32"/>
+    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="Template" Value="{StaticResource Vaela.MenuItemTemplate}"/>
+    <Style.Triggers>
+      <Trigger Property="Role" Value="SubmenuHeader">
+        <Setter Property="Template" Value="{StaticResource Vaela.SubmenuTemplate}"/>
+      </Trigger>
+      <Trigger Property="Role" Value="TopLevelHeader">
+        <Setter Property="Template" Value="{StaticResource Vaela.SubmenuTemplate}"/>
+        <Setter Property="Padding" Value="10,0"/>
+      </Trigger>
+      <Trigger Property="Role" Value="TopLevelItem">
+        <Setter Property="Padding" Value="10,0"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="VaelaContextMenu" TargetType="ContextMenu">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="HasDropShadow" Value="False"/>
+    <Setter Property="FontFamily" Value="{StaticResource Vaela.Font}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{StaticResource Vaela.Text}"/>
+    <Setter Property="Grid.IsSharedSizeScope" Value="True"/>
+    <!-- The panel sits 6 px in from the popup's corner, which leaves room for its shadow. -->
+    <Setter Property="HorizontalOffset" Value="-6"/>
+    <Setter Property="VerticalOffset" Value="-2"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContextMenu">
+          <Grid Margin="6,2,10,14" MinWidth="168">
+            <Border Style="{StaticResource Vaela.PopupShadow}"/>
+            <Border Style="{StaticResource Vaela.PopupBorder}">
+              <ScrollViewer Style="{StaticResource VaelaScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle"/>
+              </ScrollViewer>
+            </Border>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===== Tool tips: a small surface panel with a shadow. The look is a ContentControl style so it
+       can also be drawn outside a tool tip's popup (previews). ===== -->
+  <Style x:Key="Vaela.ToolTipLook" TargetType="ContentControl">
+    <Setter Property="FontFamily" Value="{StaticResource Vaela.Font}"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Foreground" Value="{StaticResource Vaela.Text}"/>
+    <Setter Property="Background" Value="{StaticResource Vaela.Surface}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Vaela.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="9,5"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContentControl">
+          <Grid Margin="6,2,6,10" MaxWidth="380">
+            <Border CornerRadius="7" Background="{TemplateBinding Background}" Effect="{StaticResource Vaela.SmallShadowEffect}"/>
+            <Border CornerRadius="7" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+              <!-- Text tips wrap at the panel's width; a module's own content keeps its layout. -->
+              <ContentPresenter>
+                <ContentPresenter.Resources>
+                  <DataTemplate DataType="{x:Type sys:String}">
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                  </DataTemplate>
+                </ContentPresenter.Resources>
+              </ContentPresenter>
+            </Border>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- The offsets take back the template's shadow margin (6 left, 2 top), so the panel itself sits
+       where a stock tip would. A ToolTipService offset set on the owner still wins. -->
+  <Style TargetType="ToolTip" BasedOn="{StaticResource Vaela.ToolTipLook}">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="HasDropShadow" Value="False"/>
+    <Setter Property="HorizontalOffset" Value="-6"/>
+    <Setter Property="VerticalOffset" Value="-2"/>
+  </Style>
+
+  <!-- ===== Lists (radial editor, application chooser) ===== -->
+  <Style x:Key="VaelaListItem" TargetType="ListBoxItem">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Foreground" Value="{StaticResource Vaela.Text}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Padding" Value="12,6"/>
+    <Setter Property="Margin" Value="0,0,0,2"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Grid Background="Transparent">
+            <Border x:Name="Bg" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+            <Border x:Name="Mark" Width="3" CornerRadius="1.5" Margin="4,9,0,9" HorizontalAlignment="Left" Background="{StaticResource Vaela.Accent}" Visibility="Collapsed"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{StaticResource Vaela.SurfaceHover}"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{StaticResource Vaela.AccentSoft}"/>
+              <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="VaelaList" TargetType="ListBox">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="FontFamily" Value="{StaticResource Vaela.Font}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{StaticResource Vaela.Text}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="ItemContainerStyle" Value="{StaticResource VaelaListItem}"/>
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+    <Setter Property="ScrollViewer.CanContentScroll" Value="False"/>
+    <Setter Property="ScrollViewer.PanningMode" Value="Both"/>
+    <Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBox">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12">
+            <ScrollViewer Style="{StaticResource VaelaScrollViewer}" Padding="{TemplateBinding Padding}" Focusable="False">
+              <ItemsPresenter/>
+            </ScrollViewer>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsGrouping" Value="True">
+              <Setter Property="ScrollViewer.CanContentScroll" Value="False"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===== Containers Ui.cs builds (upstream Main.qml Card and KeyCap) ===== -->
+  <Style x:Key="Vaela.Card" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource Vaela.Surface}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Vaela.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="12"/>
+    <Setter Property="Padding" Value="16"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+  </Style>
+  <Style x:Key="Vaela.KeyCap" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource Vaela.SurfacePressed}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Vaela.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="MinHeight" Value="24"/>
+    <Setter Property="Padding" Value="8,0"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+  </Style>
+
+  <!-- ===== Implicit styles: stock controls made without Ui's factories look the same ===== -->
+  <Style TargetType="Button" BasedOn="{StaticResource VaelaButton}"/>
+  <Style TargetType="ToggleButton" BasedOn="{StaticResource VaelaToggleButton}"/>
+  <Style TargetType="CheckBox" BasedOn="{StaticResource VaelaCheckBox}"/>
+  <Style TargetType="Slider" BasedOn="{StaticResource VaelaSlider}"/>
+  <Style TargetType="ComboBoxItem" BasedOn="{StaticResource VaelaComboItem}"/>
+  <Style TargetType="ComboBox" BasedOn="{StaticResource VaelaCombo}"/>
+  <Style TargetType="TextBox" BasedOn="{StaticResource VaelaTextBox}"/>
+  <Style TargetType="MenuItem" BasedOn="{StaticResource VaelaMenuItem}"/>
+  <Style TargetType="ContextMenu" BasedOn="{StaticResource VaelaContextMenu}"/>
+  <Style TargetType="ListBoxItem" BasedOn="{StaticResource VaelaListItem}"/>
+  <Style TargetType="ListBox" BasedOn="{StaticResource VaelaList}"/>
+</ResourceDictionary>

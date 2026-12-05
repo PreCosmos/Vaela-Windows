@@ -1,0 +1,4 @@
+# build output (.\build.ps1 writes everything here)
+/out/
+# local copy of upstream Vaela used as a reference while porting
+/reference/
